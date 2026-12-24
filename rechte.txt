@@ -1,0 +1,25 @@
+ACTIVITY MANAGER URI PERMISSIONS (dumpsys activity permissions)
+  Granted Uri Permissions:
+  * UID 1000 holds:
+    UriPermission{a0fa262 content://com.google.android.configupdater.fileprovider/downloads/update4704451105463175687.tmp [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.configupdater targetPkg=android
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0
+    UriPermission{5ee2ff3 content://com.google.android.configupdater.fileprovider/downloads/update1601500796346887042.tmp [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.configupdater targetPkg=android
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0
+    UriPermission{1f8a4b0 content://downloads/all_downloads/1 [user 0]}
+      targetUserId=0 sourcePkg=com.android.providers.downloads targetPkg=com.android.providers.settings
+      mode=0x3 owned=0x0 global=0x3 persistable=0x0 persisted=0x0
+    UriPermission{92bef29 content://com.google.android.configupdater.fileprovider/downloads/update6193017219303084826.tmp [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.configupdater targetPkg=android
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0
+    UriPermission{d4982ae content://com.google.android.configupdater.fileprovider/downloads/update1250400373459835041.tmp [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.configupdater targetPkg=android
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0
+    UriPermission{eb1d84f content://com.google.android.configupdater.fileprovider/downloads/update3164045724111568112.tmp [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.configupdater targetPkg=android
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0
+  * UID 10216 holds:
+    UriPermission{dbb5bdc content://media/external/file/16 [user 0]}
+      targetUserId=0 sourcePkg=com.google.android.providers.media.module targetPkg=org.chromium.chrome
+      mode=0x1 owned=0x0 global=0x1 persistable=0x0 persisted=0x0

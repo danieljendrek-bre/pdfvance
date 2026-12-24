@@ -1,0 +1,39 @@
+16
+    versionName=133.0.6943.137
+Chromium 1782118
+431127706  2026-12-24 18:43   chrome-android-desktop/apks/ChromePublic.apk
+282141618  2026-12-24 18:43   chrome-android-desktop/apks/ContentShell.apk
+423063929  2026-12-24 18:43   chrome-android-desktop/apks/SystemWebView.apk
+  4965967  2026-12-24 18:43   chrome-android-desktop/apks/SystemWebViewShell.apk
+Performing Streamed Install
+Success
+    versionName=162.0.8238.0
+Package com.android.chrome new state: disabled-user
+Performing Streamed Install
+Success
+Result: Bundle[{}]
+Starting: Intent { cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.pdfvance/.StartActivity
+TotalTime: 910
+WaitTime: 945
+Complete
+start     topResumedActivity=ActivityRecord{70684327 u0 org.chromium.chrome/.browser.customtabs.CustomTabActivity t8}
+id 16
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: WARM
+Activity: app.pdfvance/.StartActivity
+TotalTime: 405
+WaitTime: 419
+Complete
+oeffnen     topResumedActivity=ActivityRecord{70684327 u0 org.chromium.chrome/.browser.customtabs.CustomTabActivity t8}
+Starting: Intent { act=android.intent.action.SEND dat=content://media/... typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.pdfvance/.StartActivity
+TotalTime: 385
+WaitTime: 396
+Complete
+teilen     topResumedActivity=ActivityRecord{46354966 u0 org.chromium.chrome/.browser.customtabs.CustomTabActivity t9}
