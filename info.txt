@@ -1,0 +1,30 @@
+16
+    versionName=133.0.6943.137
+Performing Streamed Install
+Success
+Result: Bundle[{}]
+Starting: Intent { cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.pdfvance/.StartActivity
+TotalTime: 1242
+WaitTime: 1330
+Complete
+start     topResumedActivity=ActivityRecord{237651101 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+id 16
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: WARM
+Activity: app.pdfvance/.StartActivity
+TotalTime: 923
+WaitTime: 938
+Complete
+oeffnen     topResumedActivity=ActivityRecord{237651101 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+Starting: Intent { act=android.intent.action.SEND typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: app.pdfvance/.StartActivity
+TotalTime: 895
+WaitTime: 949
+Complete
+teilen     topResumedActivity=ActivityRecord{237651101 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
