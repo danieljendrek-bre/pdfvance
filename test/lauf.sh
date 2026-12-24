@@ -20,6 +20,7 @@ bild() { adb exec-out screencap -p > $O/$1.png; adb shell dumpsys activity activ
 adb shell am start -W -n app.pdfvance/.StartActivity >> $O/info.txt 2>&1; sleep 22; bild start
 ID=$(adb shell content query --uri content://media/external/file --projection _id:_display_name | grep Vertrag.pdf | sed 's/.*_id=\([0-9]*\).*/\1/' | head -1); echo "id $ID" >> $O/info.txt
 adb shell am start -W -a android.intent.action.VIEW -t application/pdf -d content://media/external/file/$ID --grant-read-uri-permission -n app.pdfvance/.StartActivity >> $O/info.txt 2>&1; sleep 2; adb shell dumpsys activity permissions > $O/rechte.txt; sleep 9; bild oeffnen
+adb shell am force-stop org.chromium.chrome; adb shell am force-stop app.pdfvance; sleep 2
 adb shell am start -W -a android.intent.action.SEND -t application/pdf -d content://media/external/file/$ID --eu android.intent.extra.STREAM content://media/external/file/$ID --grant-read-uri-permission -n app.pdfvance/.StartActivity >> $O/info.txt 2>&1; sleep 10; bild teilen
 adb logcat -d > $O/log.txt
 true
