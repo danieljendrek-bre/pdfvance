@@ -1,0 +1,27 @@
+15
+    versionName=124.0.6367.219
+Performing Streamed Install
+Success
+Result: Bundle[{}]
+Starting: Intent { cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.pdfvance/.StartActivity
+WaitTime: 566
+Complete
+start       topResumedActivity=ActivityRecord{fd085d6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+id 1000000016
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.pdfvance/.StartActivity
+WaitTime: 445
+Complete
+oeffnen       topResumedActivity=ActivityRecord{fd085d6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+Starting: Intent { act=android.intent.action.SEND typ=application/pdf flg=0x1 cmp=app.pdfvance/.StartActivity (has extras) }
+Status: timeout
+LaunchState: UNKNOWN (-1)
+Activity: app.pdfvance/.StartActivity
+WaitTime: 10023
+Complete
+teilen     topResumedActivity=ActivityRecord{65bec9 u0 app.pdfvance/.StartActivity t10}
