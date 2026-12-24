@@ -4,7 +4,7 @@ on:
   push:
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   bauen:
     runs-on: ubuntu-latest
@@ -16,5 +16,9 @@ jobs:
         with: { gradle-version: 8.11.1 }
       - run: gradle assembleRelease lintRelease
         working-directory: android
-      - uses: actions/upload-artifact@v4
-        with: { name: pdfvance-unsigniert, path: android/build/outputs/apk/release/*.apk }
+      # Ergebnis im Zweig „apk“ ablegen, unterschrieben wird es außerhalb
+      - run: |
+          git init -q -b apk && git add *.apk
+          git -c user.name=bau -c user.email=bau@users.noreply.github.com commit -qm "Bau $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk
+        working-directory: android/build/outputs/apk/release
