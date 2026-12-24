@@ -1,0 +1,16 @@
+{
+  "name": "PDFVance",
+  "short_name": "PDFVance",
+  "lang": "de",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "file_handlers": [{ "action": "/", "accept": { "application/pdf": [".pdf"] } }],
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

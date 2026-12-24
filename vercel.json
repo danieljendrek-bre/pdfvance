@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }],
+  "redirects": [{
+    "source": "/:path((?!sw\\.js$).*)",
+    "has": [{ "type": "host", "value": "pdf-unterschrift-three.vercel.app" }],
+    "destination": "https://pdfvance.vercel.app/:path",
+    "permanent": false
+  }]
+}

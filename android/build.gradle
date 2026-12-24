@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' version '8.9.1' }
+
+android {
+    namespace 'app.pdfvance'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.pdfvance'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

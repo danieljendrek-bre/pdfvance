@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PDFVance</title>
+<meta name="claude:search" content="PDFVance: eine kleine App zum Ausfüllen und Unterschreiben von PDFs. Man öffnet ein PDF oder fotografiert Papier, setzt Text, Datum und Häkchen, ordnet und verbindet Seiten, unterschreibt mit dem Finger, tippt auf die Stelle für die Unterschrift und speichert oder teilt das fertige PDF. Mehrere Personen können nacheinander unterschreiben. Schwarze, futuristische Oberfläche mit feinen orangen Linien. Auch: PDF signieren, Unterschriften-App, sign PDF.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#08080a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Saira;src:url(lib/saira.woff2) format("woff2");font-weight:100 900}
+:root{color-scheme:dark;--bg:#08080a;--panel:#101013;--ink:#f4f1ee;--soft:#b0aba6;--line:#3b3733;--accent:#ff6a00}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Saira,system-ui,sans-serif;overflow:hidden}
+svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+button{display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px/1.2 Saira,system-ui,sans-serif;min-height:54px;padding:0 18px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+button:active{border-color:var(--accent)}
+button.main{border-color:var(--accent);background:var(--accent);color:#0b0705;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+
+#start{height:100%;overflow:auto;display:grid;grid-template-rows:minmax(200px,1fr) auto}
+#hero{overflow:hidden}
+#hero svg{display:block;width:100%;height:100%;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+#stroke{stroke-dasharray:1;animation:write 1.8s .3s ease-in-out backwards}
+@keyframes write{from{stroke-dashoffset:1}}
+#intro{display:grid;gap:12px;width:min(100%,480px);margin:0 auto;padding:12px 24px 28px}
+h1{margin:0;font-size:clamp(36px,10.5vw,50px);line-height:1.05;font-weight:250;letter-spacing:-.01em;text-wrap:balance}
+#intro p{margin:0 0 10px;color:var(--soft);text-wrap:pretty}
+#intro button{min-height:60px;font-size:18px}
+#legal{justify-self:center;padding:10px;color:var(--soft);font-size:14px}
+.drop{outline:1px dashed var(--accent);outline-offset:-12px}
+
+#editor{position:relative;height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--accent)}
+header button{min-height:44px;width:44px;padding:0}
+#title{flex:1;line-height:1.25}
+#title b,#title span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#title b{font-weight:500}
+#title span{font-size:14px;color:var(--soft)}
+#zoom{display:flex;border:1px solid var(--line);border-radius:4px}
+#zoom button{border:0}
+#zoom button+button{border-left:1px solid var(--line);border-radius:0}
+#stage{overflow:auto scroll;background:var(--panel)}
+#pages{width:max-content;min-width:100%;display:grid;justify-items:center;gap:16px;padding:16px 16px 240px}
+.page{position:relative;width:calc(var(--w)*var(--z)*1px);background:#fff}
+.page canvas{position:absolute;inset:0;width:100%;height:100%}
+.placing .page{cursor:crosshair;outline:2px solid var(--accent);outline-offset:3px}
+#dock{position:absolute;inset:auto 12px 12px;display:grid;gap:8px;justify-items:center;pointer-events:none}
+#msg{margin:0;padding:10px 16px;border:1px solid var(--accent);border-radius:4px;background:var(--bg);font-size:15px;line-height:1.35;text-align:center;text-wrap:balance}
+#msg:empty{display:none}
+#dock>div{display:grid;gap:8px;width:min(100%,480px);padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);box-shadow:0 10px 30px #0008;pointer-events:auto}
+#tools,#finish{display:flex;gap:6px}
+#tools{flex-wrap:wrap}
+#dock button{flex:1 1 auto}
+#dock[inert] button{opacity:.45}
+#tools button,#finish button{flex-direction:column;gap:4px;min-height:60px;padding:0 4px;font-size:14px}
+
+.sig{position:absolute;cursor:pointer}
+.sig img{display:block;width:100%;height:100%;pointer-events:none}
+.sig i{position:absolute;inset:-14px}
+.sig.on{touch-action:none;cursor:move;outline:1.5px solid var(--accent);background:#ff6a0012}
+.sig button{display:none;position:absolute;z-index:1;width:44px;height:44px;min-height:0;padding:7px;border:0}
+.sig.on button{display:block}
+.sig button::before{content:"";display:block;height:30px;border:1.5px solid var(--accent);border-radius:50%;background:center/14px no-repeat var(--b)}
+.sig .del{left:-30px;top:-50px;--b:#08080a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23ff6a00' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+.sig .size{right:-30px;bottom:-50px;cursor:nwse-resize;touch-action:none;--b:#ff6a00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8V3h5M13 8v5H8M3 3l10 10' fill='none' stroke='%2308080a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+dialog{width:100%;max-width:760px;height:min(100%,480px);max-height:100%;margin:auto auto 0;padding:16px;border:0;border-top:1px solid var(--accent);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000b}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(100%)}}
+dialog div{display:flex;align-items:center;gap:8px}
+dialog h2{flex:1;margin:0;font-size:24px;font-weight:300}
+#padClear,#scanTurn{min-height:44px}
+#pad{width:100%;height:100%;border-radius:2px;background:#fff;touch-action:none;cursor:crosshair}
+#padCancel,#padOk,#textCancel,#textOk{flex:1}
+#textBox{height:fit-content;margin:0 auto auto;border-top:0;border-bottom:1px solid var(--accent);animation-name:drop}
+@keyframes drop{from{transform:translateY(-100%)}}
+#text{width:100%;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);font:400 18px/1.4 Saira,system-ui,sans-serif;resize:none}
+#scanBox{height:100%}
+#scan{width:100%;height:100%;touch-action:none;cursor:move}
+#scanBox div:last-child button{flex:1 1 auto;padding:0 10px}
+#moreBox{height:fit-content;gap:8px}
+#moreBox[open]{grid-template-rows:none}
+#moreBox button{display:block;padding:10px 14px;text-align:left}
+#moreBox b{display:block;font-weight:500}
+#moreBox span{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--soft)}
+#moreBox #moreClose{text-align:center}
+#pwBox{height:fit-content;margin:0 auto auto;border-top:0;border-bottom:1px solid var(--accent);animation-name:drop}
+#pwBox form{display:grid;gap:14px}
+#pwBox p{margin:0;font-size:15px;color:var(--soft)}
+#pw{width:100%;min-height:54px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);font:400 18px Saira,system-ui,sans-serif}
+#pwBox div button{flex:1}
+#nameBox{height:fit-content}
+#nameBox form{display:grid;gap:12px}
+#nameBox label{font-size:14px;color:var(--soft)}
+#nameBox input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);font:400 17px Saira,system-ui,sans-serif}
+.ideas{flex-wrap:wrap}
+.ideas:empty{display:none}
+.ideas button{min-height:44px;max-width:100%;padding:6px 12px;font-size:14px;text-align:left}
+.ideas button[aria-pressed=true]{border-color:var(--accent)}
+#nameResult{margin:0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+#nameBox div:last-child button{flex:1}
+#pagesBox{height:100%}
+#thumbs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px!important;overflow:auto}
+#thumbs button{display:grid;grid-template-columns:100%;gap:4px;padding:8px 8px 4px;font-size:14px;color:var(--soft)}
+#thumbs button[aria-pressed=true]{border-color:var(--accent);background:#ff6a0022;color:var(--ink)}
+#thumbs i{position:relative;height:112px}
+#thumbs canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;background:#fff}
+#pageTools{flex-wrap:wrap;gap:6px}
+#pageTools button{flex:1 1 auto;flex-direction:column;gap:4px;min-height:56px;padding:0 4px;font-size:14px}
+#pagesBox>div:last-child button{flex:1}
+@media(min-width:800px){dialog,#textBox,#pwBox{margin:auto;border:1px solid var(--accent);border-radius:6px}}
+@media(min-width:1000px){
+#editor{grid-template-columns:240px minmax(0,1fr)}
+header{grid-column:1/3}
+#stage{grid-area:2/2}
+#pages{padding:24px 24px 72px}
+#dock{position:static;grid-area:2/1;align-content:start;gap:16px;padding:16px;border-right:1px solid var(--line);overflow:auto;pointer-events:auto}
+#dock>div{order:-1;gap:24px;padding:0;border:0;box-shadow:none}
+#tools,#finish{flex-direction:column;gap:8px}
+#tools button,#finish button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
+button:not(.main):hover:enabled{border-color:var(--accent)}
+}
+@media(max-height:420px){dialog{height:100%;padding:10px 16px;gap:8px}dialog button{min-height:44px}#start{grid-template:minmax(0,1fr)/1fr 1fr}#intro{align-self:center}h1{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#paper{display:none}
+@page{margin:0}
+@media print{
+html,body{height:auto;overflow:visible;background:#fff}
+body>*{display:none!important}
+body>#paper{display:block!important}
+#paper img{display:block;width:100%;height:100vh;object-fit:contain;break-inside:avoid}
+#paper img+img{break-before:page}
+}
+</style>
+</head>
+<body>
+<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+<input type="file" id="camera" accept="image/*" capture="environment" hidden>
+
+<section id="start">
+  <div id="hero">
+    <svg viewBox="0 0 360 340" aria-hidden="true">
+      <g stroke-width=".8">
+        <circle cx="180" cy="170" r="128" opacity=".35"/>
+        <circle cx="180" cy="170" r="206" opacity=".2"/>
+        <circle cx="180" cy="170" r="137" pathLength="90" stroke-width="6" stroke-dasharray=".08 .92" stroke-linecap="butt" opacity=".45"/>
+        <circle cx="180" cy="170" r="217" pathLength="60" stroke-width="10" stroke-dasharray=".035 .965" stroke-linecap="butt" opacity=".22"/>
+      </g>
+      <path d="M88.9 79a128 128 0 0 1 91-37M271 261a128 128 0 0 1-91 37" stroke-width="2.5"/>
+      <path d="M112 62h104l34 34v182H112z" fill="#08080a" stroke-width="1.2"/>
+      <path d="M216 62v34h34" stroke-width="1.2"/>
+      <path d="M130 100h56M130 122h102M130 138h102M130 154h78" stroke="#f4f1ee" stroke-width="1" opacity=".55"/>
+      <path d="M130 246h102" stroke="#f4f1ee" stroke-width="1"/>
+      <path id="stroke" pathLength="1" d="M136 250c10-40 30-70 38-60 8 12-29 61-20 63 10 3 20-34 30-31 8 2-7 26 2 27 9 0 12-22 21-20 7 1-5 20 4 20 10 0 14-36 23-34 7 2-10 32 0 33 14 1 30-20 74-32" stroke-width="2.6"/>
+      <circle cx="308" cy="216" r="4" fill="#ff6a00" stroke="none"/>
+      <circle cx="308" cy="216" r="10" stroke-width="1"/>
+    </svg>
+  </div>
+  <div id="intro">
+    <h1>PDFVance</h1>
+    <p id="startMsg" role="status">PDFs ausfüllen, unterschreiben und ordnen. Alles bleibt auf diesem Gerät, es wird nichts hochgeladen.</p>
+    <button class="main" id="open"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>PDF öffnen</button>
+    <button id="photo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="photoText">Papier fotografieren</span></button>
+    <button id="install" hidden>App installieren</button>
+    <a id="legal" href="impressum.html">Impressum und Datenschutz</a>
+  </div>
+</section>
+
+<section id="editor" hidden>
+  <header>
+    <button id="other" aria-label="Anderes PDF öffnen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <div id="title"><b id="name"></b><span id="count"></span></div>
+    <div id="zoom">
+      <button id="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="in" aria-label="Vergrößern"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+  </header>
+  <main id="stage"><div id="pages"></div></main>
+  <footer id="dock">
+    <p id="msg" role="status"></p>
+    <div>
+      <div id="tools">
+        <button id="sign"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Unterschrift</button>
+        <button id="addText"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>Text</button>
+        <button id="addDate"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Datum</button>
+        <button id="addMark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>Häkchen</button>
+        <button id="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></svg>Mehr</button>
+      </div>
+      <button id="cancel" hidden>Abbrechen</button>
+      <div id="finish" hidden>
+        <button id="share" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8h16v-8M12 16V4M7 9l5-5 5 5"/></svg>Teilen</button>
+        <button id="print" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg>Drucken</button>
+        <button id="save" class="main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Speichern</button>
+      </div>
+    </div>
+  </footer>
+</section>
+
+<div id="paper"></div>
+
+<dialog id="padBox" aria-labelledby="padTitle">
+  <div>
+    <h2 id="padTitle">Hier unterschreiben</h2>
+    <button id="padClear">Neu</button>
+  </div>
+  <canvas id="pad"></canvas>
+  <div>
+    <button id="padCancel">Abbrechen</button>
+    <button id="padOk" class="main" disabled>Übernehmen</button>
+  </div>
+</dialog>
+
+<dialog id="textBox" aria-labelledby="textTitle">
+  <h2 id="textTitle">Text einfügen</h2>
+  <textarea id="text" rows="3" maxlength="500" aria-labelledby="textTitle"></textarea>
+  <div>
+    <button id="textCancel">Abbrechen</button>
+    <button id="textOk" class="main" disabled>Übernehmen</button>
+  </div>
+</dialog>
+
+<dialog id="scanBox" aria-labelledby="scanTitle">
+  <div>
+    <h2 id="scanTitle"></h2>
+    <button id="scanTurn">Drehen</button>
+  </div>
+  <canvas id="scan"></canvas>
+  <div>
+    <button id="scanCancel">Abbrechen</button>
+    <button id="scanMore">Noch eine Seite</button>
+    <button id="scanOk" class="main">Fertig</button>
+  </div>
+</dialog>
+
+<dialog id="moreBox" aria-labelledby="moreTitle">
+  <h2 id="moreTitle">Mehr</h2>
+  <button id="morePages"><b>Seiten ordnen und verbinden</b><span>Verschieben, drehen, löschen, PDF anhängen, Auszug speichern</span></button>
+  <button id="morePassword"><b id="pwState"></b><span>Nur wer das Passwort kennt, kann das PDF öffnen</span></button>
+  <button id="moreShrink"><b>Verkleinern</b><span>Bilder werden kleiner, Text bleibt kopierbar</span></button>
+  <button id="moreShrinkHard"><b>Stark verkleinern</b><span>Jede Seite wird ein Bild, Text ist nicht mehr kopierbar</span></button>
+  <button id="moreWord"><b>Text als Word-Datei</b><span>Nur der gedruckte Text, ohne Layout, Bilder und deine Einträge</span></button>
+  <button id="moreClose">Schließen</button>
+</dialog>
+
+<dialog id="pwBox" aria-labelledby="pwTitle">
+  <form method="dialog">
+    <h2 id="pwTitle"></h2>
+    <input id="pw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="pwTitle">
+    <p id="pwHint"></p>
+    <div>
+      <button type="button" id="pwCancel">Abbrechen</button>
+      <button class="main" value="ok">Übernehmen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="nameBox" aria-labelledby="nameTitle">
+  <form method="dialog">
+    <h2 id="nameTitle">Name und Datum</h2>
+    <label for="docName">Name</label>
+    <input id="docName" autocomplete="off" maxlength="80" enterkeyhint="done">
+    <div class="ideas" id="nameIdeas"></div>
+    <label for="docDate">Datum</label>
+    <input type="date" id="docDate">
+    <div class="ideas" id="dateIdeas"></div>
+    <p id="nameResult"></p>
+    <div>
+      <button type="button" id="nameCancel">Abbrechen</button>
+      <button id="nameOk" class="main" value="ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="append" accept="application/pdf,.pdf" multiple hidden>
+<dialog id="pagesBox" aria-labelledby="pagesTitle">
+  <h2 id="pagesTitle"></h2>
+  <div id="thumbs"></div>
+  <div id="pageTools">
+    <button id="pageBack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Nach vorn</button>
+    <button id="pageOn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Nach hinten</button>
+    <button id="pageTurn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M18 2v5h-5"/></svg>Drehen</button>
+    <button id="pageDrop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Löschen</button>
+    <button id="pageAdd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 10v7M8.5 13.5h7"/></svg>PDF anhängen</button>
+    <button id="pageSave"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Auszug speichern</button>
+  </div>
+  <div>
+    <button id="pagesCancel">Abbrechen</button>
+    <button id="pagesOk" class="main">Übernehmen</button>
+  </div>
+</dialog>
+
+<script src="lib/pdf-lib.js" defer></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
