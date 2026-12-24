@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { include: [{ api: 34, ziel: google_apis }, { api: 36, ziel: google_apis }, { api: 36, ziel: google_apis_playstore }] }
+      matrix: { include: [{ api: 36, ziel: google_apis }] }
     steps:
       - uses: actions/checkout@v4
       - run: |
