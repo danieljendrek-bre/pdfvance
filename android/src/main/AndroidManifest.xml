@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="PDFVance" android:icon="@mipmap/icon" android:allowBackup="false">
+    <application android:label="PDFVance" android:icon="@mipmap/icon" android:allowBackup="false"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
         <activity android:name=".StartActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://pdfvance.vercel.app/" />
@@ -22,6 +23,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
+        </activity>
+        <!-- Von der Bibliothek verlangt, sonst Absturz beim Start: „Speicher verwalten“ führt zu den Website-Daten -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://pdfvance.vercel.app/" />
         </activity>
     </application>
 </manifest>
