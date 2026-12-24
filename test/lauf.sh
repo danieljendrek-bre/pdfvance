@@ -6,8 +6,8 @@ adb shell dumpsys package com.android.chrome | grep -m1 versionName >> $O/info.t
 adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
 adb shell am set-debug-app --persistent com.android.chrome
 R=$(curl -s https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/LAST_CHANGE); echo "Chromium $R" >> $O/info.txt
-curl -s -o c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$R/chrome-android.zip; unzip -l c.zip | grep apk >> $O/info.txt
-unzip -qoj c.zip '*/ChromePublic.apk' -d . && adb install -r ChromePublic.apk >> $O/info.txt 2>&1
+curl -s -o c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$R/chrome-android-desktop.zip; unzip -l c.zip | grep "\.apk" >> $O/info.txt
+unzip -qoj c.zip "*/ChromePublic.apk" -d . ; adb install -r ChromePublic.apk >> $O/info.txt 2>&1
 adb shell dumpsys package org.chromium.chrome | grep -m1 versionName >> $O/info.txt
 adb shell pm disable-user com.android.chrome >> $O/info.txt; adb shell am set-debug-app --persistent org.chromium.chrome
 adb shell cmd role add-role-holder android.app.role.BROWSER org.chromium.chrome >> $O/info.txt 2>&1
